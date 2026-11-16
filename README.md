@@ -126,7 +126,7 @@ example `C:\aqi`) and install again. One package has very long file names.
 .venv/Scripts/python -m pytest
 ```
 
-All 27 tests should pass.
+The suite checks the AQI calculation, schema adapter, time splits, leakage guard, locked-test handling, and console behavior. All tests should pass; the total can change as coverage grows.
 
 **3. Run the whole pipeline (about 6–8 minutes)**
 
