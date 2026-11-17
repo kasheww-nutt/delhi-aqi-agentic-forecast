@@ -11,11 +11,11 @@ cd delhi-aqi-agentic-forecast
 python -m venv .venv
 .venv/Scripts/pip install -r requirements-lock.txt   # exact versions; requirements.txt also works
 .venv/Scripts/pip install -e .
-.venv/Scripts/python -m pytest          # 27 tests should pass
+.venv/Scripts/python -m pytest          # all tests should pass
 ```
 
 `main` includes the dataset (see §3), so the steps below run as they are. The first tagged release
-has 18 tests and no data folder: download the data as in §3, or copy `data/` from `main`. The numbers are the same.
+has 18 tests and no data folder: download the data as in §3, or copy `data/` from `main`. Current code includes later feature and data-window corrections, so its results have not yet been verified against the saved experiment.
 
 ## 2. Accounts and keys (never commit these)
 
@@ -51,13 +51,13 @@ python scripts/watch_run.py cams-full                         # optional: follow
 ```
 
 Outputs go to `runs/<run-id>/`: `ledger.jsonl` (every decision), `artifacts/` (plots, SHAP, summary, models),
-and `locked/test.parquet` (the hashed test year).
+and `locked/test.parquet` (the hashed test year). Choose a new run ID for each run: existing ledgers and locked test files are protected from reuse, and a locked test evaluation cannot be repeated within the same run.
 
-**Expected:** split 58,920 / 24,161 / 12,200 rows, test hash starting `b9d3dbfdcb06`, and on the test year
-LightGBM macro-F1 0.600 vs persistence 0.583.
+**Earlier saved run:** split 58,920 / 24,161 / 12,200 rows, test hash starting `b9d3dbfdcb06`, and test-year
+LightGBM macro-F1 0.600 vs persistence 0.583. These values have not been verified after the later corrections; a new evaluation of the same year is not an independent holdout.
 
 **Ablation without CAMS:** set `cams_forecast: false` under `features.groups` in `configs/delhi.yaml` (or
-leave `data/raw/cams` empty) and run again. Expected test macro-F1 0.574.
+leave `data/raw/cams` empty) and run again with a new run ID. The earlier saved run scored test macro-F1 0.574; current-code results have not been verified.
 
 **Replay a run exactly** (LLM answers come from that run's cache, no CLI is called):
 
