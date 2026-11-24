@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from aqi.agents.splitter import assign
 
@@ -14,3 +15,15 @@ def test_rows_crossing_a_boundary_get_no_split():
     assert split.tolist()[0] == "train"
     assert pd.isna(split[1]) and pd.isna(split[2])   # target falls in the next period
     assert split.tolist()[3] == "test"
+
+
+def test_overlapping_split_ranges_are_rejected():
+    cfg = dict(CFG, val=["2022-12-31", "2023-12-31"])
+    with pytest.raises(ValueError, match="ordered and non-overlapping"):
+        assign(pd.Series(pd.to_datetime(["2022-12-31"])), cfg)
+
+
+def test_reversed_split_range_is_rejected():
+    cfg = dict(CFG, train=["2022-12-31", "2022-01-01"])
+    with pytest.raises(ValueError, match="Invalid date range"):
+        assign(pd.Series(pd.to_datetime(["2022-06-01"])), cfg)

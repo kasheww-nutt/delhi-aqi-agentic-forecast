@@ -18,9 +18,15 @@ def file_hash(path) -> str:
 
 def assign(dates: pd.Series, split_cfg: dict) -> pd.Series:
     out = pd.Series(pd.NA, index=dates.index, dtype="object")
+    previous_end = None
     for name in ("train", "val", "test"):
-        lo, hi = split_cfg[name]
+        lo, hi = (pd.Timestamp(value) for value in split_cfg[name])
+        if pd.isna(lo) or pd.isna(hi) or lo > hi:
+            raise ValueError(f"Invalid date range for {name}")
+        if previous_end is not None and lo <= previous_end:
+            raise ValueError("Split ranges must be ordered and non-overlapping")
         out[dates.between(lo, hi)] = name
+        previous_end = hi
     return out
 
 
