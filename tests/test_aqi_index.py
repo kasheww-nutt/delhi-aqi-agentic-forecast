@@ -21,3 +21,11 @@ def test_overall_aqi_needs_three_pollutants_including_pm():
 def test_bucket_edges():
     assert bucket(pd.Series([0, 50, 51, 100, 200, 300, 301, 400, 401, 500])).tolist() == \
         [0, 0, 1, 1, 2, 3, 4, 4, 5, 5]
+
+
+def test_overall_aqi_ignores_non_pollutant_columns():
+    sub = pd.DataFrame({"PM2.5": [100, 100], "NO2": [50, 50],
+                        "CO": [30, np.nan], "station_id": [999, 999]})
+    result = overall_aqi(sub)
+    assert result[0] == 100
+    assert np.isnan(result[1])

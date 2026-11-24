@@ -32,9 +32,11 @@ def sub_index(pollutant: str, conc: pd.Series) -> pd.Series:
 
 def overall_aqi(sub: pd.DataFrame) -> pd.Series:
     """sub: one column per pollutant sub-index."""
-    n_valid = sub.notna().sum(axis=1)
-    has_pm = sub[[c for c in ("PM2.5", "PM10") if c in sub]].notna().any(axis=1)
-    return sub.max(axis=1).where((n_valid >= 3) & has_pm)
+    # Only recognised pollutant columns can count toward, or determine, AQI.
+    pollutants = sub[[c for c in BREAKPOINTS if c in sub.columns]]
+    n_valid = pollutants.notna().sum(axis=1)
+    has_pm = pollutants[[c for c in ("PM2.5", "PM10") if c in pollutants]].notna().any(axis=1)
+    return pollutants.max(axis=1).where((n_valid >= 3) & has_pm)
 
 
 def bucket(aqi: pd.Series) -> pd.Series:
