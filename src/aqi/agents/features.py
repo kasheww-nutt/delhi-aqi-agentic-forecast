@@ -47,6 +47,13 @@ def _cams(cams_dir: Path) -> pd.DataFrame | None:
     return c.rename(columns={"issue_date": "date"})[["date", "cams_pm25_tomorrow_mean", "cams_pm25_tomorrow_max"]]
 
 
+def _calendar_lag(frame: pd.DataFrame, column: str, lag: int) -> pd.Series:
+    """Return a lag only when the source row is exactly `lag` calendar days old."""
+    source = frame.set_index(["station", "date"])[column]
+    keys = pd.MultiIndex.from_arrays([frame["station"], frame["date"] - pd.Timedelta(days=lag)])
+    return pd.Series(source.reindex(keys).to_numpy(), index=frame.index)
+
+
 def run(state: dict, ledger: Ledger) -> dict:
     cfg = state["config"]
     fcfg = cfg["features"]
@@ -67,8 +74,8 @@ def run(state: dict, ledger: Ledger) -> dict:
     reg.add(d, "bucket_t0", d["bucket"].fillna(pd.cut(d["aqi_f"], [-1, 50, 100, 200, 300, 400, 1e9],
                                                        labels=False)), "pollutant_history", 0)
     for lag in fcfg["lags"]:
-        reg.add(d, f"aqi_lag{lag}", g["aqi_f"].shift(lag), "pollutant_history", -lag)
-        reg.add(d, f"pm25_lag{lag}", g["PM2.5"].shift(lag), "pollutant_history", -lag)
+        reg.add(d, f"aqi_lag{lag}", _calendar_lag(d, "aqi_f", lag), "pollutant_history", -lag)
+        reg.add(d, f"pm25_lag{lag}", _calendar_lag(d, "PM2.5", lag), "pollutant_history", -lag)
     for w in fcfg["rolling_windows"]:
         roll = g["aqi_f"].rolling(w, min_periods=max(2, w - 1))
         reg.add(d, f"aqi_roll{w}_mean", roll.mean().reset_index(level=0, drop=True), "pollutant_history", 0)
