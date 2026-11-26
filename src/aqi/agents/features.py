@@ -54,6 +54,16 @@ def _calendar_lag(frame: pd.DataFrame, column: str, lag: int) -> pd.Series:
     return pd.Series(source.reindex(keys).to_numpy(), index=frame.index)
 
 
+def _calendar_rolling(frame: pd.DataFrame, column: str, window: int, statistic: str) -> pd.Series:
+    """Roll over calendar days, without reaching past gaps to fill a window."""
+    result = pd.Series(index=frame.index, dtype=float)
+    for _, group in frame.groupby("station", sort=False):
+        series = pd.Series(group[column].to_numpy(), index=pd.DatetimeIndex(group["date"]))
+        rolled = series.rolling(f"{window}D", min_periods=max(2, window - 1))
+        result.loc[group.index] = getattr(rolled, statistic)().to_numpy()
+    return result
+
+
 def run(state: dict, ledger: Ledger) -> dict:
     cfg = state["config"]
     fcfg = cfg["features"]
@@ -77,9 +87,8 @@ def run(state: dict, ledger: Ledger) -> dict:
         reg.add(d, f"aqi_lag{lag}", _calendar_lag(d, "aqi_f", lag), "pollutant_history", -lag)
         reg.add(d, f"pm25_lag{lag}", _calendar_lag(d, "PM2.5", lag), "pollutant_history", -lag)
     for w in fcfg["rolling_windows"]:
-        roll = g["aqi_f"].rolling(w, min_periods=max(2, w - 1))
-        reg.add(d, f"aqi_roll{w}_mean", roll.mean().reset_index(level=0, drop=True), "pollutant_history", 0)
-        reg.add(d, f"aqi_roll{w}_std", roll.std().reset_index(level=0, drop=True), "pollutant_history", 0)
+        reg.add(d, f"aqi_roll{w}_mean", _calendar_rolling(d, "aqi_f", w, "mean"), "pollutant_history", 0)
+        reg.add(d, f"aqi_roll{w}_std", _calendar_rolling(d, "aqi_f", w, "std"), "pollutant_history", 0)
     reg.add(d, "aqi_delta1", d["aqi_t0"] - d["aqi_lag1"], "pollutant_history", 0)
     reg.add(d, "n_missing_inputs_t0", d["n_missing_inputs"], "pollutant_history", 0)
     reg.add(d, "pm25_missing_t0", d["pm25_missing"], "pollutant_history", 0)
