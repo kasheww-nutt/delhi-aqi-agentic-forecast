@@ -32,7 +32,12 @@ def _daily(h: pd.DataFrame, cols: list[str], min_hours: int, daily_input: bool =
         g = h.groupby(["station", "date"], observed=True)
         daily[["WD_sin", "WD_cos"]] = g[["WD_sin", "WD_cos"]].mean()
     for c in [c for c in MAX_8H if c in cols and not daily_input]:
-        roll = h.groupby("station", observed=True)[c].transform(lambda s: s.rolling(8, min_periods=6).mean())
+        # Use elapsed time, not eight rows: observations can have missing hours.
+        def rolling_eight_hours(values):
+            timestamps = pd.DatetimeIndex(h.loc[values.index, "timestamp"])
+            series = pd.Series(values.to_numpy(), index=timestamps)
+            return pd.Series(series.rolling("8h", min_periods=6).mean().to_numpy(), index=values.index)
+        roll = h.groupby("station", observed=True)[c].transform(rolling_eight_hours)
         daily[c] = roll.groupby([h.station, h.date], observed=True).max()
     return daily.reset_index()
 
