@@ -33,8 +33,9 @@ def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float =
             x = pd.cut(x, [-1e9, 50, 100, 200, 300, 400, 1e9], labels=False)
         elif x.nunique() > 6:        # other continuous inputs are not comparable to a category
             x = None
-        if x is not None and x.notna().any():
-            agree = (x == y)[x.notna()].mean()
+        comparable = x.notna() & y.notna() if x is not None else None
+        if comparable is not None and comparable.any():
+            agree = (x[comparable] == y[comparable]).mean()
             if agree > agreement_limit and r["name"] != "bucket_t0":
                 problems.append(f"{r['name']} matches tomorrow's category on {agree:.1%} of rows")
     return problems

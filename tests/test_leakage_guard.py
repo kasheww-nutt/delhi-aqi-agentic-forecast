@@ -37,3 +37,12 @@ def test_empirical_tripwire_catches_a_disguised_target():
     reg = [{"name": "aqi_lag1", "group": "g", "offset": -1, "known_in_advance": False},
            {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
     assert any("matches tomorrow" in p for p in check(f, reg))
+
+
+def test_missing_target_rows_do_not_hide_a_disguised_target():
+    f = _frame()
+    f["aqi_lag1"] = f["target"].map({0: 25, 1: 75, 2: 150, 3: 250, 4: 350, 5: 450})
+    f.loc[f.index[250:], "target"] = np.nan
+    reg = [{"name": "aqi_lag1", "group": "g", "offset": -1, "known_in_advance": False},
+           {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
+    assert any("matches tomorrow" in p for p in check(f, reg))
