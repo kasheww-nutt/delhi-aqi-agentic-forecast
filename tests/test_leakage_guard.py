@@ -46,3 +46,10 @@ def test_missing_target_rows_do_not_hide_a_disguised_target():
     reg = [{"name": "aqi_lag1", "group": "g", "offset": -1, "known_in_advance": False},
            {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
     assert any("matches tomorrow" in p for p in check(f, reg))
+
+
+def test_registered_column_missing_from_table_is_reported():
+    f = _frame().drop(columns=["aqi_lag1"])
+    reg = [{"name": "aqi_lag1", "group": "g", "offset": -1, "known_in_advance": False},
+           {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
+    assert any("missing from feature table" in p and "aqi_lag1" in p for p in check(f, reg))

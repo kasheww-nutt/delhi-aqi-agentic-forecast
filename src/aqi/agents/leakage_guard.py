@@ -23,11 +23,16 @@ def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float =
     unregistered = sorted(set(features.columns) - META - names)
     if unregistered:
         problems.append(f"unregistered input columns: {unregistered}")
+    missing = sorted(names - set(features.columns))
+    if missing:
+        problems.append(f"registered input columns missing from feature table: {missing}")
     for r in registry:
         if r["offset"] > 0 and not r["known_in_advance"]:
             problems.append(f"{r['name']} uses day t+{r['offset']} information that is not known on day t")
     y = features["target"]
     for r in registry:
+        if r["name"] not in features.columns:
+            continue
         x = features[r["name"]]
         if "aqi" in r["name"]:       # AQI-scale inputs: compare on the category scale
             x = pd.cut(x, [-1e9, 50, 100, 200, 300, 400, 1e9], labels=False)
