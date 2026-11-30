@@ -74,9 +74,10 @@ def unit_in_header(header: str) -> str | None:
 def norm_unit(u: str | None) -> str | None:
     if u is None:
         return None
-    u = str(u).strip().lower().replace("µ", "u").replace("μ", "u").replace("³", "3").replace("²", "2")
+    u = str(u).strip().lower().replace("µ", "u").replace("μ", "u").replace("³", "3").replace("²", "2").replace("⁻", "-")
     u = u.replace(" ", "").replace("°", "deg").replace("per", "/").replace("^", "")
-    return {"ugm3": "ug/m3", "ug/m-3": "ug/m3", "mgm3": "mg/m3", "ngm3": "ng/m3", "w/mt2": "w/m2", "wm2": "w/m2",
+    return {"ugm3": "ug/m3", "ug/m-3": "ug/m3", "ugm-3": "ug/m3", "mgm3": "mg/m3", "mgm-3": "mg/m3",
+            "ngm3": "ng/m3", "ngm-3": "ng/m3", "w/mt2": "w/m2", "wm2": "w/m2",
             "c": "degc", "degreesc": "degc", "celsius": "degc", "f": "degf", "k": "kelvin", "kmph": "km/h",
             "kph": "km/h", "kt": "knots", "mb": "hpa", "mbar": "hpa", "degrees": "deg", "degree": "deg",
             "percent": "%"}.get(u, u)

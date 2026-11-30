@@ -76,3 +76,8 @@ def test_console_lists_the_accepted_schema():
     no2 = next(v for v in s["variables"] if v["name"] == "NO2")
     assert {"ug/m3", "ppb", "ppm"} <= set(no2["accepts"])
     assert "aqi" in s["ignored_aqi"] and "csv" in s["formats"]
+
+
+@pytest.mark.parametrize("unit, expected", [("µg m⁻³", "ug/m3"), ("mg m-3", "mg/m3"), ("ng m-3", "ng/m3")])
+def test_mass_units_with_negative_exponents(unit, expected):
+    assert S.norm_unit(unit) == expected
