@@ -107,8 +107,8 @@ def converter(var: Variable, unit: str | None):
     if mm and u in ("ppb", "ppm") and target in ("ug/m3", "mg/m3"):
         f = mm / MOLAR_VOLUME * (1000 if u == "ppm" else 1) * (1e-3 if target == "mg/m3" else 1)
         return (lambda x, f=f: x * f), f"{u} → {var.unit} via molar mass {mm} (× {f:.4g})"
-    if mm and target == "ppb" and u in ("ug/m3", "ppm"):
-        f = 1000 if u == "ppm" else MOLAR_VOLUME / mm
+    if mm and target == "ppb" and u in ("ug/m3", "mg/m3", "ppm"):
+        f = 1000 if u == "ppm" else MOLAR_VOLUME / mm * (1000 if u == "mg/m3" else 1)
         return (lambda x, f=f: x * f), f"{u} → ppb (× {f:.4g})"
     if target == "degc" and u == "degf":
         return (lambda x: (x - 32) * 5 / 9), "°F → °C"

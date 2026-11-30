@@ -81,3 +81,8 @@ def test_console_lists_the_accepted_schema():
 @pytest.mark.parametrize("unit, expected", [("µg m⁻³", "ug/m3"), ("mg m-3", "mg/m3"), ("ng m-3", "ng/m3")])
 def test_mass_units_with_negative_exponents(unit, expected):
     assert S.norm_unit(unit) == expected
+
+
+def test_nox_mass_concentration_in_milligrams_converts_to_ppb():
+    fn, _ = S.converter(S.BY_NAME["NOx"], "mg/m3")
+    assert fn(1.0) == pytest.approx(1000 * S.MOLAR_VOLUME / S.BY_NAME["NOx"].molar_mass)
