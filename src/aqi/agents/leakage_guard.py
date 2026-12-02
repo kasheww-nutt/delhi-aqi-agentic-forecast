@@ -9,6 +9,7 @@ Checks:
 from __future__ import annotations
 
 import json
+from collections import Counter
 
 import pandas as pd
 
@@ -19,7 +20,11 @@ META = {"station", "date", "target_date", "target"}
 
 def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float = 0.97) -> list[str]:
     problems = []
-    names = {r["name"] for r in registry}
+    name_counts = Counter(r["name"] for r in registry)
+    names = set(name_counts)
+    duplicates = sorted(name for name, count in name_counts.items() if count > 1)
+    if duplicates:
+        problems.append(f"duplicate registered input names: {duplicates}")
     unregistered = sorted(set(features.columns) - META - names)
     if unregistered:
         problems.append(f"unregistered input columns: {unregistered}")
