@@ -1,7 +1,9 @@
+import hashlib
+
 import pandas as pd
 import pytest
 
-from aqi.agents.splitter import assign
+from aqi.agents.splitter import assign, file_hash
 
 CFG = {"train": ["2022-01-01", "2022-12-31"], "val": ["2023-01-01", "2023-12-31"],
        "test": ["2024-01-01", "2024-12-31"]}
@@ -27,3 +29,10 @@ def test_reversed_split_range_is_rejected():
     cfg = dict(CFG, train=["2022-12-31", "2022-01-01"])
     with pytest.raises(ValueError, match="Invalid date range"):
         assign(pd.Series(pd.to_datetime(["2022-06-01"])), cfg)
+
+
+def test_file_hash_matches_sha256_across_multiple_chunks(tmp_path):
+    content = b"air-quality" * 200_000
+    path = tmp_path / "locked.bin"
+    path.write_bytes(content)
+    assert file_hash(path) == hashlib.sha256(content).hexdigest()
