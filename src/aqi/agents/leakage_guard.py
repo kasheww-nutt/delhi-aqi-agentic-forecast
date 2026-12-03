@@ -20,6 +20,9 @@ META = {"station", "date", "target_date", "target"}
 
 def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float = 0.97) -> list[str]:
     problems = []
+    missing_meta = sorted(META - set(features.columns))
+    if missing_meta:
+        problems.append(f"missing required metadata columns: {missing_meta}")
     name_counts = Counter(r["name"] for r in registry)
     names = set(name_counts)
     duplicates = sorted(name for name, count in name_counts.items() if count > 1)
@@ -37,6 +40,8 @@ def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float =
             problems.append(f"{r['name']} has invalid offset or known_in_advance metadata")
         elif offset > 0 and not known:
             problems.append(f"{r['name']} uses day t+{offset} information that is not known on day t")
+    if "target" not in features.columns:
+        return problems
     y = features["target"]
     for r in registry:
         if r["name"] not in features.columns:

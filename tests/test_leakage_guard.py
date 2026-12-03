@@ -66,3 +66,10 @@ def test_truthy_string_cannot_mark_future_data_as_known():
     reg = [{"name": "aqi_lag1", "group": "g", "offset": 1, "known_in_advance": "false"},
            {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
     assert any("invalid offset or known_in_advance" in p for p in check(_frame(), reg))
+
+
+def test_missing_target_is_reported_instead_of_crashing():
+    reg = [{"name": "aqi_lag1", "group": "g", "offset": -1, "known_in_advance": False},
+           {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
+    assert any("missing required metadata" in p and "target" in p
+               for p in check(_frame().drop(columns="target"), reg))
