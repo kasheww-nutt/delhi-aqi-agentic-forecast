@@ -60,3 +60,9 @@ def test_duplicate_registry_entries_are_rejected():
            {"name": "aqi_lag1", "group": "g", "offset": 0, "known_in_advance": False},
            {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
     assert any("duplicate registered" in p for p in check(_frame(), reg))
+
+
+def test_truthy_string_cannot_mark_future_data_as_known():
+    reg = [{"name": "aqi_lag1", "group": "g", "offset": 1, "known_in_advance": "false"},
+           {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
+    assert any("invalid offset or known_in_advance" in p for p in check(_frame(), reg))

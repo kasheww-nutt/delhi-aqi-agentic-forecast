@@ -32,8 +32,11 @@ def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float =
     if missing:
         problems.append(f"registered input columns missing from feature table: {missing}")
     for r in registry:
-        if r["offset"] > 0 and not r["known_in_advance"]:
-            problems.append(f"{r['name']} uses day t+{r['offset']} information that is not known on day t")
+        offset, known = r.get("offset"), r.get("known_in_advance")
+        if not isinstance(offset, int) or isinstance(offset, bool) or not isinstance(known, bool):
+            problems.append(f"{r['name']} has invalid offset or known_in_advance metadata")
+        elif offset > 0 and not known:
+            problems.append(f"{r['name']} uses day t+{offset} information that is not known on day t")
     y = features["target"]
     for r in registry:
         if r["name"] not in features.columns:
