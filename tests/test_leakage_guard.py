@@ -73,3 +73,11 @@ def test_missing_target_is_reported_instead_of_crashing():
            {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
     assert any("missing required metadata" in p and "target" in p
                for p in check(_frame().drop(columns="target"), reg))
+
+
+def test_target_date_must_be_the_day_after_issue_date():
+    f = _frame()
+    f.loc[f.index[0], "target_date"] = f.loc[f.index[0], "date"]
+    reg = [{"name": "aqi_lag1", "group": "g", "offset": -1, "known_in_advance": False},
+           {"name": "dow_t1", "group": "calendar", "offset": 1, "known_in_advance": True}]
+    assert any("next-day target date" in p for p in check(f, reg))

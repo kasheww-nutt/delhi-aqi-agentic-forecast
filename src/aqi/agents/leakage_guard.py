@@ -23,6 +23,12 @@ def check(features: pd.DataFrame, registry: list[dict], agreement_limit: float =
     missing_meta = sorted(META - set(features.columns))
     if missing_meta:
         problems.append(f"missing required metadata columns: {missing_meta}")
+    if {"date", "target_date"}.issubset(features.columns):
+        issue = pd.to_datetime(features["date"], errors="coerce")
+        target_day = pd.to_datetime(features["target_date"], errors="coerce")
+        invalid = issue.isna() | target_day.isna() | (target_day != issue + pd.Timedelta(days=1))
+        if invalid.any():
+            problems.append(f"{int(invalid.sum())} rows do not have a next-day target date")
     name_counts = Counter(r["name"] for r in registry)
     names = set(name_counts)
     duplicates = sorted(name for name, count in name_counts.items() if count > 1)
