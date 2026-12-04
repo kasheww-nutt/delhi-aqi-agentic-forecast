@@ -14,6 +14,8 @@ def load_config(path: str | Path = "configs/delhi.yaml") -> dict:
         path = ROOT / path
     text = path.read_text(encoding="utf-8")
     cfg = yaml.safe_load(text)
+    if not isinstance(cfg, dict):
+        raise ValueError(f"Configuration must contain a YAML mapping: {path}")
     cfg["_path"] = str(path)
     cfg["_sha"] = hashlib.sha256(text.encode()).hexdigest()[:12]
     return cfg
