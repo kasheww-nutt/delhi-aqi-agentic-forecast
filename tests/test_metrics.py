@@ -13,3 +13,14 @@ def test_evaluate_accepts_valid_categories():
 def test_evaluate_rejects_invalid_category_inputs(truth, prediction):
     with pytest.raises(ValueError):
         evaluate(truth, prediction)
+
+
+def test_severe_precision_counts_false_alarms():
+    result = evaluate([4, 1, 5], [4, 5, 3])
+    assert result["severe_recall"] == 0.5
+    assert result["severe_precision"] == 0.5
+
+
+def test_severe_precision_is_undefined_without_severe_predictions():
+    import math
+    assert math.isnan(evaluate([4, 0], [3, 0])["severe_precision"])
