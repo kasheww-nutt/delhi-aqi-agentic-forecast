@@ -8,7 +8,12 @@ SEVERE = {4, 5}  # Very Poor + Severe: the classes that trigger health advisorie
 
 
 def evaluate(y_true, y_pred) -> dict:
-    y_true, y_pred = np.asarray(y_true, int), np.asarray(y_pred, int)
+    y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
+    if y_true.ndim != 1 or y_pred.ndim != 1 or not y_true.size or y_true.size != y_pred.size:
+        raise ValueError("Expected equally sized, non-empty one-dimensional category arrays")
+    if not np.isin(y_true, LABELS).all() or not np.isin(y_pred, LABELS).all():
+        raise ValueError("AQI categories must be integers from 0 to 5")
+    y_true, y_pred = y_true.astype(int), y_pred.astype(int)
     is_sev = np.isin(y_true, list(SEVERE))
     return {
         "macro_f1": round(float(f1_score(y_true, y_pred, labels=LABELS, average="macro", zero_division=0)), 4),
