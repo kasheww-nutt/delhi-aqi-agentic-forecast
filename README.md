@@ -5,10 +5,15 @@
 **Question.** Can a model beat "tomorrow = today" at forecasting tomorrow's CPCB air-quality category, using
 only what is known today?
 
-**Answer.** Yes, narrowly. On the locked 2025 test year (34 Delhi stations, 12,200 station-days, scored once),
-LightGBM with the CAMS physics forecast reaches **macro-F1 0.600 vs 0.583** for persistence. It catches **86%
-of Very Poor/Severe days** (persistence 84%) and is **within one category on 98% of days**. Without the CAMS
-forecast, the same model falls just short of persistence (0.574).
+**Recorded result.** In the earlier saved experiment, LightGBM with the CAMS physics forecast reached
+**macro-F1 0.600 vs 0.583** for persistence on the locked 2025 test year (34 Delhi stations, 12,200
+station-days). It caught **86% of Very Poor/Severe days** (persistence 84%) and was **within one category
+on 98% of days**. Without the CAMS forecast, the same model scored 0.574.
+
+**Current code status.** Subsequent corrections changed calendar-based lag and rolling features and the
+8-hour pollutant window. The saved scores above describe the earlier experiment; they have not been
+reproduced or verified for the current code. A new evaluation is needed before assigning these numbers to
+this version, and reusing the same test year does not make it an independent holdout.
 
 ## Why this project is different
 
@@ -133,8 +138,9 @@ All 27 tests should pass.
   LLM run.
 - To use the LLM agents, drop `--no-llm`. They call coding-agent CLIs that are already logged in on your
   machine (Claude Code, Gemini CLI, Codex or agy), so there is no API bill. If none answers, the rules take over.
-- **What you should see:** the split is 58,920 / 24,161 / 12,200 rows, the test hash starts `b9d3dbfdcb06`, and
-  on the 2025 test year LightGBM scores **macro-F1 0.600 vs 0.583** for persistence.
+- **Earlier saved run:** the split was 58,920 / 24,161 / 12,200 rows, the test hash started `b9d3dbfdcb06`,
+  and 2025 macro-F1 was **0.600 vs 0.583** for persistence. Current code changes may alter those values;
+  a fresh run has not yet been verified.
 - **Outputs** go to `runs/my-run/`:
   - `ledger.jsonl`: every decision;
   - `artifacts/results_summary.md`: the results tables;
