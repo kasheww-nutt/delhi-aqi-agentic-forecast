@@ -3,7 +3,7 @@ import hashlib
 import pandas as pd
 import pytest
 
-from aqi.agents.splitter import assign, file_hash
+from aqi.agents.splitter import assign, file_hash, run
 
 CFG = {"train": ["2022-01-01", "2022-12-31"], "val": ["2023-01-01", "2023-12-31"],
        "test": ["2024-01-01", "2024-12-31"]}
@@ -36,3 +36,14 @@ def test_file_hash_matches_sha256_across_multiple_chunks(tmp_path):
     path = tmp_path / "locked.bin"
     path.write_bytes(content)
     assert file_hash(path) == hashlib.sha256(content).hexdigest()
+
+
+def test_existing_locked_test_file_is_never_overwritten(tmp_path):
+    from types import SimpleNamespace
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    test_path = locked / "test.parquet"
+    test_path.write_bytes(b"original")
+    with pytest.raises(FileExistsError, match="new run ID"):
+        run({}, SimpleNamespace(dir=tmp_path))
+    assert test_path.read_bytes() == b"original"

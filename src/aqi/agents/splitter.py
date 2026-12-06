@@ -35,6 +35,9 @@ def assign(dates: pd.Series, split_cfg: dict) -> pd.Series:
 
 
 def run(state: dict, ledger: Ledger) -> dict:
+    test_path = ledger.dir / "locked" / "test.parquet"
+    if test_path.exists():
+        raise FileExistsError(f"Locked test file already exists: {test_path}; choose a new run ID")
     cfg = state["config"]["split"]
     f = pd.read_parquet(state["paths"]["features"])
     # A row belongs to a split only if both its issue day and its target day fall inside it,
@@ -48,7 +51,6 @@ def run(state: dict, ledger: Ledger) -> dict:
         p = ledger.dir / f"{name}.parquet"
         f[f.split == name].drop(columns="split").to_parquet(p, index=False)
         paths[name] = str(p)
-    test_path = ledger.dir / "locked" / "test.parquet"
     f[f.split == "test"].drop(columns="split").to_parquet(test_path, index=False)
     digest = file_hash(test_path)
 
