@@ -52,6 +52,8 @@ def build(ledger: Ledger):
 
 def run(config: dict, run_id: str | None = None) -> tuple[dict, Ledger]:
     ledger = Ledger(run_id)
+    if ledger.path.exists():
+        raise FileExistsError(f"Run already has a ledger: {ledger.path}; choose a new run ID")
     ledger.log("pipeline", "start", f"config {config['_path']} (sha {config['_sha']})",
                project=config.get("project"), source=config["data"].get("source", {"format": "native"}))
     app = build(ledger)
