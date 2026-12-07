@@ -35,4 +35,12 @@ class Ledger:
 def read_events(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines(keepends=True)
+    # A concurrent writer may not yet have finished the final JSONL record.
+    if lines and not lines[-1].endswith(("\n", "\r")):
+        try:
+            json.loads(lines[-1])
+        except json.JSONDecodeError:
+            lines.pop()
+    return [json.loads(line) for line in lines if line.strip()]
