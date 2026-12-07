@@ -48,7 +48,7 @@ def _summary(d: Path) -> dict:
            "started": events[0]["ts"] if events else None,
            "finished": end["ts"] if end else None, "reason": (error or end or {}).get("summary", "")}
     if tester:
-        best = next(m for m in tester["results"] if m != "persistence")
+        best = next((m for m in tester["results"] if m != "persistence"), "persistence")
         out["test"] = {"model": best, "macro_f1": tester["results"][best]["macro_f1"],
                        "persistence_f1": tester["results"]["persistence"]["macro_f1"]}
     return out
