@@ -15,6 +15,8 @@ from .config import ROOT
 class Ledger:
     def __init__(self, run_id: str | None = None, runs_dir: Path = ROOT / "runs"):
         self.run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
+        if self.run_id in {".", ".."} or "/" in self.run_id or "\\" in self.run_id or Path(self.run_id).is_absolute():
+            raise ValueError("Run ID must be a single directory name")
         self.dir = runs_dir / self.run_id
         (self.dir / "artifacts").mkdir(parents=True, exist_ok=True)
         (self.dir / "locked").mkdir(exist_ok=True)
