@@ -89,12 +89,17 @@ def events(run_id: str):
     return read_events(_run_dir(run_id) / "ledger.jsonl")
 
 
+def _artifact_path(run_id: str, name: str) -> Path:
+    directory = (_run_dir(run_id) / "artifacts").resolve()
+    path = (directory / name).resolve()
+    if path.parent != directory or not path.is_file():
+        raise HTTPException(404, f"{name} not found in run {run_id}")
+    return path
+
+
 @app.get("/api/runs/{run_id}/artifacts/{name}")
 def artifact(run_id: str, name: str):
-    path = (_run_dir(run_id) / "artifacts" / name).resolve()
-    if path.parent.name != "artifacts" or not path.exists():
-        raise HTTPException(404, f"{name} not found in run {run_id}")
-    return FileResponse(path)
+    return FileResponse(_artifact_path(run_id, name))
 
 
 @app.get("/api/runs/{run_id}/predictions")
@@ -124,9 +129,7 @@ def shap(run_id: str):
 def text(run_id: str, name: str):
     if not name.endswith((".md", ".json")):
         raise HTTPException(400, "only .md and .json artifacts can be read as text")
-    path = _run_dir(run_id) / "artifacts" / name
-    if not path.exists():
-        raise HTTPException(404, f"{name} not found in run {run_id}")
+    path = _artifact_path(run_id, name)
     return {"name": name, "content": path.read_text(encoding="utf-8")}
 
 
