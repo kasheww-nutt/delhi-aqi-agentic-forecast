@@ -19,6 +19,18 @@ def run(state: dict, ledger: Ledger) -> dict:
         ledger.log("tester", "halt", "locked test file changed since the split — refusing to evaluate")
         return {"halted": "test hash mismatch"}
 
+    # Reserve the one permitted evaluation before opening the locked test data.
+    marker = ledger.dir / "locked" / "evaluation_started"
+    if ledger.artifact("test_predictions.csv").exists():
+        ledger.log("tester", "halt", "test evaluation already completed — refusing to repeat it")
+        return {"halted": "test already evaluated"}
+    try:
+        with marker.open("x", encoding="utf-8") as f:
+            f.write(state["test_hash"] + "\n")
+    except FileExistsError:
+        ledger.log("tester", "halt", "test evaluation already started — refusing to repeat it")
+        return {"halted": "test already evaluated"}
+
     cfg, best = state["config"], state["best"]
     registry = json.loads(open(state["paths"]["registry"]).read())
     cols = active_columns(registry, best["feature_groups"])
