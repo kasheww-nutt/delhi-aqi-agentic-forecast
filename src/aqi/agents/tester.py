@@ -15,6 +15,9 @@ from .trainer import active_columns, build_models
 
 def run(state: dict, ledger: Ledger) -> dict:
     test_path = ledger.dir / "locked" / "test.parquet"
+    if not test_path.is_file():
+        ledger.log("tester", "halt", "locked test file is missing — refusing to evaluate")
+        return {"halted": "test file missing"}
     if file_hash(test_path) != state["test_hash"]:
         ledger.log("tester", "halt", "locked test file changed since the split — refusing to evaluate")
         return {"halted": "test hash mismatch"}

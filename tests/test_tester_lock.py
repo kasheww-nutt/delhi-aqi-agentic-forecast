@@ -20,3 +20,10 @@ def test_existing_predictions_block_legacy_run_repeat(tmp_path):
     ledger.artifact("test_predictions.csv").write_text("previous")
     result = run({"test_hash": file_hash(test_path)}, ledger)
     assert result["halted"] == "test already evaluated"
+
+
+def test_missing_locked_test_file_halts_cleanly(tmp_path):
+    ledger = Ledger("test", runs_dir=tmp_path)
+    result = run({"test_hash": "expected"}, ledger)
+    assert result["halted"] == "test file missing"
+    assert ledger.events()[-1]["status"] == "halt"
