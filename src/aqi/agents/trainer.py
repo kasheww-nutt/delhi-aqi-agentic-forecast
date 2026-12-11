@@ -91,6 +91,8 @@ def build_models(cfg: dict, overrides: dict, X, y, dates) -> dict:
         elif name == "lightgbm":
             params = tune_lgbm(X, y, dates, seed, trials, cw, space)
             models[name] = (_lgbm(params, seed, cw), params)
+        else:
+            raise ValueError(f"Unknown model: {name}")
     return models
 
 
