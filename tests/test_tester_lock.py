@@ -27,3 +27,13 @@ def test_missing_locked_test_file_halts_cleanly(tmp_path):
     result = run({"test_hash": "expected"}, ledger)
     assert result["halted"] == "test file missing"
     assert ledger.events()[-1]["status"] == "halt"
+
+
+def test_changed_locked_test_data_halts_without_starting_evaluation(tmp_path):
+    ledger = Ledger("test", runs_dir=tmp_path)
+    test_path = ledger.dir / "locked" / "test.parquet"
+    test_path.write_bytes(b"modified")
+    result = run({"test_hash": "original-hash"}, ledger)
+    assert result["halted"] == "test hash mismatch"
+    assert not (ledger.dir / "locked" / "evaluation_started").exists()
+    assert not ledger.artifact("test_predictions.csv").exists()
