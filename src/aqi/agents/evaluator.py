@@ -21,7 +21,10 @@ def run(state: dict, ledger: Ledger) -> dict:
         m = evaluate(val["target"], model.predict(val[cols]))
         m["train_macro_f1"] = evaluate(train["target"], model.predict(train[cols]))["macro_f1"]
         scores[name] = m
-    best_name = max((n for n in scores if n != "persistence"), key=lambda n: scores[n][primary])
+    if "persistence" not in scores:
+        raise ValueError("Validation requires a persistence baseline")
+    candidates = [n for n in scores if n != "persistence"] or ["persistence"]
+    best_name = max(candidates, key=lambda n: scores[n][primary])
 
     entry = {"iteration": state["iteration"], "scores": scores, "best_model": best_name,
              "best_score": scores[best_name][primary],
