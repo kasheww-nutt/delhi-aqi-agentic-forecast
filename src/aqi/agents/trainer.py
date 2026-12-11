@@ -28,7 +28,10 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 
 def active_columns(registry: list[dict], groups: dict[str, bool]) -> list[str]:
-    return [r["name"] for r in registry if groups.get(r["group"], False)]
+    columns = [r["name"] for r in registry if groups.get(r["group"], False)]
+    if not columns:
+        raise ValueError("No features are enabled for model training")
+    return columns
 
 
 class Persistence:
