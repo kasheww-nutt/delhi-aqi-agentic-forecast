@@ -48,6 +48,10 @@ def _lgbm(params: dict, seed: int, class_weight):
 def tune_lgbm(X, y, dates, seed, trials, class_weight, space) -> dict:
     inner = dates >= dates.max() - pd.Timedelta(days=365)
     Xa, ya, Xb, yb = X[~inner], y[~inner], X[inner], y[inner]
+    if Xa.empty or Xb.empty:
+        raise ValueError("LightGBM tuning requires non-empty training and inner validation periods")
+    if trials < 1:
+        raise ValueError("LightGBM tuning requires at least one trial")
 
     def objective(trial):
         params = {
